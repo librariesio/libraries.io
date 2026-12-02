@@ -24,10 +24,15 @@ describe "Api::ProjectsController" do
 
   describe "GET /api/:platform/:name", type: :request do
     it "renders successfully" do
-      get "/api/#{project.platform}/#{project.name}"
+      get "/api/#{project.platform}/#{project.name}?api_key=#{user.api_key}"
       expect(response).to have_http_status(:success)
       expect(response.content_type).to start_with("application/json")
       expect(response.body).to be_json_eql project_json_response(project).to_json
+    end
+
+    it "returns unauthorized without an api key" do
+      get "/api/#{project.platform}/#{project.name}"
+      expect(response).to have_http_status(:unauthorized)
     end
 
     it "renders successfully with internal API key" do
@@ -45,13 +50,13 @@ describe "Api::ProjectsController" do
       allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
 
       # warm the cache
-      get "/api/#{project.platform}/#{project.name}"
+      get "/api/#{project.platform}/#{project.name}?api_key=#{user.api_key}"
       expect(response).to have_http_status(:success)
 
       queries = []
       subscriber = ->(_, _, _, _, values) { queries << values[:sql] }
       ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") do
-        get "/api/#{project.platform}/#{project.name}"
+        get "/api/#{project.platform}/#{project.name}?api_key=#{user.api_key}"
       end
 
       expect(response).to have_http_status(:success)
@@ -449,7 +454,7 @@ describe "Api::ProjectsController" do
 
   describe "GET /api/:platform/:name/contributors", type: :request do
     it "renders successfully" do
-      get "/api/#{project.platform}/#{project.name}/contributors"
+      get "/api/#{project.platform}/#{project.name}/contributors?api_key=#{user.api_key}"
       expect(response).to have_http_status(:success)
       expect(response.content_type).to start_with("application/json")
       expect(response.body).to be_json_eql([].to_json)
@@ -460,14 +465,14 @@ describe "Api::ProjectsController" do
 
       context "that redirects to the name of the project" do
         it "redirects" do
-          get "/api/pypi/this-is-NOT...a-normalized-name/contributors"
-          expect(response).to redirect_to("/api/pypi/this_IS__NOT__a-normalized-NAME/contributors")
+          get "/api/pypi/this-is-NOT...a-normalized-name/contributors?api_key=#{user.api_key}"
+          expect(response).to redirect_to("/api/pypi/this_IS__NOT__a-normalized-NAME/contributors?api_key=#{user.api_key}")
         end
       end
 
       context "that is not found" do
         it "returns not found" do
-          expect { get "/api/pypi/unknown%2Fproject/contributors" }
+          expect { get "/api/pypi/unknown%2Fproject/contributors?api_key=#{user.api_key}" }
             .to raise_exception(ActiveRecord::RecordNotFound)
         end
       end
@@ -476,7 +481,7 @@ describe "Api::ProjectsController" do
 
   describe "GET /api/:platform/:name/sourcerank", type: :request do
     it "renders successfully" do
-      get "/api/#{project.platform}/#{project.name}/sourcerank"
+      get "/api/#{project.platform}/#{project.name}/sourcerank?api_key=#{user.api_key}"
       expect(response).to have_http_status(:success)
       expect(response.content_type).to start_with("application/json")
       expect(response.body).to be_json_eql({

@@ -90,7 +90,7 @@ describe "Api::RepositoriesController" do
       # TODO: for some reason the factory can't save these
       outdated_project.update_columns(latest_stable_release_number: "9.9.9", latest_release_number: "9.9.9")
 
-      get "/api/github/#{repository.full_name}/shields_dependencies"
+      get "/api/github/#{repository.full_name}/shields_dependencies", params: { api_key: user.api_key }
       expect(response).to have_http_status(:success)
       expect(response.content_type).to start_with("application/json")
       expect(json.to_json).to eq({ deprecated_count: 1, outdated_count: 1 }.to_json)
@@ -190,12 +190,12 @@ describe "Api::RepositoriesController" do
 
   describe "GET /api/github/:owner/:name/sync", type: :request do
     context "without api key" do
-      it "forbids action" do
+      it "is unauthorized" do
         get "/api/github/#{repository.full_name}/sync"
 
-        expect(response).to have_http_status(:forbidden)
+        expect(response).to have_http_status(:unauthorized)
         expect(response.content_type).to start_with("application/json")
-        expect(response.body).to include("403")
+        expect(response.body).to include("API key is required")
       end
     end
 

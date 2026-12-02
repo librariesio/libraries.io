@@ -33,8 +33,6 @@ class Api::ApplicationController < ApplicationController
   end
 
   def check_api_key
-    return true if params[:api_key].nil?
-
     require_api_key
     record_api_usage
   end
