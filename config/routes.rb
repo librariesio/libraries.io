@@ -51,11 +51,11 @@ Rails.application.routes.draw do
       get "/:host_type/:login/repositories", to: "repository_users#repositories"
       get "/:host_type/:login/projects", to: "repository_users#projects"
 
-      get "/:host_type/:owner/:name/dependencies", to: "repositories#dependencies", constraints: { name: /[^\/]+/ }
-      get "/:host_type/:owner/:name/shields_dependencies", to: "repositories#shields_dependencies", constraints: { name: /[^\/]+/ }
-      get "/:host_type/:owner/:name/projects", to: "repositories#projects", constraints: { name: /[^\/]+/ }
-      get "/:host_type/:owner/:name/sync", to: "repositories#sync", constraints: { name: /[^\/]+/ }
-      get "/:host_type/:owner/:name", to: "repositories#show", constraints: { name: /[^\/]+/ }
+      get "/:host_type/:owner/:name/dependencies", to: "repositories#dependencies", constraints: { owner: /[^\/]+/, name: /[^\/]+/ }
+      get "/:host_type/:owner/:name/shields_dependencies", to: "repositories#shields_dependencies", constraints: { owner: /[^\/]+/, name: /[^\/]+/ }
+      get "/:host_type/:owner/:name/projects", to: "repositories#projects", constraints: { owner: /[^\/]+/, name: /[^\/]+/ }
+      get "/:host_type/:owner/:name/sync", to: "repositories#sync", constraints: { owner: /[^\/]+/, name: /[^\/]+/ }
+      get "/:host_type/:owner/:name", to: "repositories#show", constraints: { owner: /[^\/]+/, name: /[^\/]+/ }
       get "/:host_type/repository", to: "repositories#show" # query params version of the show repository API endpoint
 
       get "/:host_type/:login", to: "repository_users#show"
@@ -155,13 +155,13 @@ Rails.application.routes.draw do
     post "/:host_type/:login/sync", to: "repository_users#sync", as: :sync_user
     get "/:host_type/:login", to: "repository_users#show", as: :user
 
-    get "/:host_type/:owner/:name", to: "repositories#show", as: :repository, defaults: { format: "html" }, constraints: { name: /[\w.\-%]+/ }
-    get "/:host_type/:owner/:name/contributors", to: "repositories#contributors", as: :repository_contributors, format: false, constraints: { name: /[^\/]+/ }
-    post "/:host_type/:owner/:name/sync", to: "repositories#sync", as: :sync_repository, format: false, constraints: { name: /[^\/]+/ }
-    get "/:host_type/:owner/:name/sourcerank", to: "repositories#sourcerank", as: :repository_sourcerank, format: false, constraints: { name: /[^\/]+/ }
-    get "/:host_type/:owner/:name/forks", to: "repositories#forks", as: :repository_forks, format: false, constraints: { name: /[^\/]+/ }
-    get "/:host_type/:owner/:name/tags", to: "repositories#tags", as: :repository_tags, format: false, constraints: { name: /[^\/]+/ }
-    get "/:host_type/:owner/:name/dependencies", to: "repositories#dependencies", format: false, constraints: { name: /[^\/]+/ }, as: :repository_dependencies
+    get "/:host_type/:owner/:name", to: "repositories#show", as: :repository, defaults: { format: "html" }, constraints: { owner: /[^\/]+/, name: /[\w.\-%]+/ }
+    get "/:host_type/:owner/:name/contributors", to: "repositories#contributors", as: :repository_contributors, format: false, constraints: { owner: /[^\/]+/, name: /[^\/]+/ }
+    post "/:host_type/:owner/:name/sync", to: "repositories#sync", as: :sync_repository, format: false, constraints: { owner: /[^\/]+/, name: /[^\/]+/ }
+    get "/:host_type/:owner/:name/sourcerank", to: "repositories#sourcerank", as: :repository_sourcerank, format: false, constraints: { owner: /[^\/]+/, name: /[^\/]+/ }
+    get "/:host_type/:owner/:name/forks", to: "repositories#forks", as: :repository_forks, format: false, constraints: { owner: /[^\/]+/, name: /[^\/]+/ }
+    get "/:host_type/:owner/:name/tags", to: "repositories#tags", as: :repository_tags, format: false, constraints: { owner: /[^\/]+/, name: /[^\/]+/ }
+    get "/:host_type/:owner/:name/dependencies", to: "repositories#dependencies", format: false, constraints: { owner: /[^\/]+/, name: /[^\/]+/ }, as: :repository_dependencies
 
     get "/:host_type", to: redirect("/")
   end
