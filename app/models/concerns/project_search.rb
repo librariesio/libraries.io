@@ -9,12 +9,10 @@ module ProjectSearch
 
   extend ActiveSupport::Concern
 
-  included do # rubocop: disable Metrics/BlockLength
+  included do
     include Elasticsearch::Model
 
     index_name "projects-#{Rails.env}"
-
-    FIELDS = ["name^2", "exact_name^2", "extra_searchable_names^2", "repo_name", "description", "homepage", "language", "keywords_array", "normalized_licenses", "platform"].freeze # rubocop: disable Lint/ConstantDefinitionInBlock
 
     settings index: { number_of_shards: 3, number_of_replicas: 1 } do
       mapping do
@@ -87,153 +85,6 @@ module ProjectSearch
       hash.each do |attr, value|
         instance_variable_set(attr, value)
       end
-    end
-
-    def self.facets(options = {})
-      Rails.cache.fetch "facet:#{options.to_s.gsub(/\W/, '')}", expires_in: 1.hour, race_condition_ttl: 2.minutes do
-        search("", options).response.aggregations
-      end
-    end
-
-    def self.facets_options(facet_limit, options)
-      {
-        language: {
-          aggs: {
-            language: {
-              terms: {
-                field: "language",
-                size: facet_limit,
-              },
-            },
-          },
-          filter: {
-            bool: {
-              must: filter_format(options[:filters], :language),
-            },
-          },
-        },
-        licenses: {
-          aggs: {
-            licenses: {
-              terms: {
-                field: "normalized_licenses",
-                size: facet_limit,
-              },
-            },
-          },
-          filter: {
-            bool: {
-              must: filter_format(options[:filters], :normalized_licenses),
-            },
-          },
-        },
-      }
-    end
-
-    def self.search(query, options = {})
-      facet_limit = options.fetch(:facet_limit, 36)
-      options[:filters] ||= []
-      search_definition = {
-        query: {
-          function_score: {
-            query: {
-              filtered: {
-                query: { match_all: {} },
-                filter: {
-                  bool: {
-                    must: [],
-                    must_not: [
-                      { term: { "status" => "Hidden" } },
-                      { term: { "status" => "Removed" } },
-                      { terms: { "platform" => REMOVED_PLATFORMS } },
-                    ],
-                  },
-                },
-              },
-            },
-            field_value_factor: {
-              field: "rank",
-              "modifier": "square",
-            },
-          },
-        },
-        filter: { bool: { must: [] } },
-      }
-
-      unless options[:api]
-        search_definition[:aggs] = {
-          platforms: facet_filter(:platform, facet_limit, options),
-          languages: facet_filter(:language, facet_limit, options),
-          keywords: facet_filter(:keywords_array, facet_limit, options),
-          licenses: facet_filter(:normalized_licenses, facet_limit, options),
-        }
-        if query.present?
-          search_definition[:suggest] = {
-            did_you_mean: {
-              text: query,
-              term: {
-                size: 1,
-                field: "name",
-              },
-            },
-          }
-        end
-      end
-
-      search_definition[:sort] = { (options[:sort] || "_score") => (options[:order] || "desc") }
-      search_definition[:query][:function_score][:query][:filtered][:filter][:bool][:must] = filter_format(options[:filters])
-
-      if query.present?
-        search_definition[:query][:function_score][:query][:filtered][:query] = query_options(query, FIELDS)
-      elsif options[:sort].blank?
-        search_definition[:sort] = [{ "rank" => "desc" }, { "stars" => "desc" }]
-      end
-
-      if options[:prefix].present?
-        search_definition[:query][:function_score][:query][:filtered][:query] = {
-          prefix: { exact_name: original_query },
-        }
-        search_definition[:sort] = [{ "rank" => "desc" }, { "stars" => "desc" }]
-      end
-
-      __elasticsearch__.search(search_definition)
-    end
-
-    def self.query_options(query, fields)
-      {
-        multi_match: {
-          query: query,
-          fields: fields,
-          fuzziness: 1.2,
-          slop: 2,
-          type: "cross_fields",
-          operator: "and",
-        },
-      }
-    end
-
-    def self.filter_format(filters, except = nil)
-      filters.select { |k, v| v.present? && k != except }.map do |k, v|
-        Array(v).map { { terms: { k => v.split(",") } } }
-      end
-    end
-
-    def self.facet_filter(name, limit, options)
-      {
-        aggs: {
-          name.to_s => {
-            terms: {
-              field: name.to_s,
-              size: limit,
-            },
-          },
-        },
-        filter: {
-          bool: {
-            must: filter_format(options[:filters], name.to_sym),
-          },
-        },
-      }
     end
   end
 end
