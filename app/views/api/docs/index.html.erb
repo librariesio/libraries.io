@@ -168,44 +168,6 @@
 <%= JSON.pretty_generate @project.source_rank_breakdown.as_json %></pre>
     <% end %>
 
-    <h3 id="project-search">Project Search</h3>
-
-    <p>
-      Search for projects
-    </p>
-
-    <p>
-      <code>GET https://libraries.io/api/search?q=grunt&api_key=<%= @api_key %></code>
-    </p>
-    <hr>
-    <p>
-      The search endpoint accepts a <code>sort</code> parameter, one of
-        <code>rank</code>,
-        <code>stars</code>,
-        <code>dependents_count</code>,
-        <code>dependent_repos_count</code>,
-        <code>latest_release_published_at</code>,
-        <code>contributions_count</code>,
-        <code>created_at</code>.
-    </p>
-    <hr>
-    <p>
-      The search endpoint accepts number of other parameters to filter results:
-    </p>
-    <ul>
-      <li><code>languages</code></li>
-      <li><code>licenses</code></li>
-      <li><code>keywords</code></li>
-      <li><code>platforms</code></li>
-    </ul>
-    <hr>
-    <p>
-      Example: <strong> <%= link_to nil, "https://libraries.io/api/search?q=grunt&api_key=#{@api_key}" %> </strong>
-    </p>
-    <% cache "api-docs-#{@cache_version}-project-search", :expires_in => 1.day do %>
-      <pre class='well well-small'>
-<%= JSON.pretty_generate @search.map{|p| ProjectSerializer.new(p) }.as_json %></pre>
-    <% end %>
     <h3 id='repository'>Repository</h3>
 
     <p>
@@ -499,7 +461,6 @@
       <li><a href="#project-dependent-repositories">Project Dependent Repositories</a></li>
       <li><a href="#project-contributors">Project Contributors</a></li>
       <li><a href="#project-sourcerank">Project SourceRank</a></li>
-      <li><a href="#project-search">Project Search</a></li>
     </ul>
     <ul>
       <li><a href="#repository">Repository</a></li>
