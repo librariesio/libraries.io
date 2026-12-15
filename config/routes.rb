@@ -80,12 +80,7 @@ Rails.application.routes.draw do
   end
 
   namespace :admin do
-    resources :projects do
-      collection do
-        get "deprecated"
-        get "unmaintained"
-      end
-    end
+    resources :projects
     resources :project_suggestions
     resources :repositories do
       member do
