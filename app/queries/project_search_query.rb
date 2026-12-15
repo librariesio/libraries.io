@@ -21,14 +21,16 @@ class ProjectSearchQuery
   end
 
   def results
-    @results = Project
+    scope = Project
       .not_removed
       .then { |query| filter_platforms(query) }
       .then { |query| filter_languages(query) }
       .then { |query| filter_licenses(query) }
       .then { |query| filter_keywords(query) }
       .then { |query| apply_sort(query) }
-      .db_search(term)
+
+    # Without a term there is nothing to rank by similarity, so the filters and sort alone decide the results.
+    term.present? ? scope.db_search(term) : scope
   end
 
   private
@@ -68,7 +70,7 @@ class ProjectSearchQuery
   def apply_sort(project_query)
     case sort
     when "rank"
-      project_query.order(rank: :desc)
+      project_query.order(Arel.sql("projects.rank DESC NULLS LAST"))
     when "stars"
       project_query.left_joins(:repository).order("repositories.stargazers_count DESC")
     when "dependents_count"
@@ -83,7 +85,8 @@ class ProjectSearchQuery
       project_query.order(created_at: :desc)
     else
       Rails.logger.info "Ignoring unknown sorting `#{sort}`" unless sort.nil?
-      project_query
+      # Browsing by filters alone defaults to the most highly ranked projects first.
+      term.present? ? project_query : project_query.order(Arel.sql("projects.rank DESC NULLS LAST"))
     end
   end
 end

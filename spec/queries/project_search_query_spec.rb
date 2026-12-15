@@ -77,5 +77,33 @@ RSpec.describe ProjectSearchQuery do
         end
       end
     end
+
+    context "without a term" do
+      let(:term) { nil }
+
+      before do
+        falco.update_columns(rank: 5)
+        slippy.update_columns(rank: 10)
+        slimy.update_columns(rank: nil)
+      end
+
+      it "returns every project, highest rank first and unranked last" do
+        expect(search.results.to_a).to eq([slippy, falco, slimy])
+      end
+
+      it "applies filters" do
+        expect(described_class.new("", platforms: %w[Go Cargo]).results.to_a).to eq([slippy, falco])
+      end
+
+      it "sorts by rank with unranked projects last" do
+        expect(described_class.new("", sort: "rank").results.to_a).to eq([slippy, falco, slimy])
+      end
+
+      it "does not return removed projects" do
+        falco.update_columns(status: "Removed")
+
+        expect(search.results).to contain_exactly(slippy, slimy)
+      end
+    end
   end
 end
