@@ -7,11 +7,7 @@ namespace :app do
       User.delete_all
       AuthToken.delete_all
       ApiKey.delete_all
-      Repository.where(private: true).find_each do |repo|
-        repo.destroy
-      rescue Elasticsearch::Transport::Transport::Errors::NotFound
-        nil
-      end
+      Repository.where(private: true).find_each(&:destroy)
       Subscription.delete_all
       WebHook.delete_all
     end
