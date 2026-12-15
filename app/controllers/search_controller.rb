@@ -6,34 +6,20 @@ class SearchController < ApplicationController
   def index
     @query = params[:q]
     @title = page_title
-    @facets = []
 
     @any_criteria = params
       .values_at(:q, :platforms, :languages, :licenses, :keywords)
       .any?(&:present?)
 
-    if use_pg_search?
-      @projects = pg_search_projects(@query).paginate(page: params[:page])
+    @projects = if @any_criteria
+                  search_projects(@query).paginate(page: params[:page])
+                else
+                  Project.none.paginate(page: params[:page])
+                end
 
-      respond_to do |format|
-        format.html { render :index_pg_search }
-        format.atom
-      end
-    else
-      @search = []
-      @projects = []
-
-      if @any_criteria
-        @search = search_projects(@query)
-        @suggestion = @search.response.suggest.did_you_mean.first if @query.present?
-        @projects = @search.results.map { |result| ProjectSearchResult.new(result) }
-        @facets = @search.response.aggregations
-      end
-
-      respond_to do |format|
-        format.html
-        format.atom
-      end
+    respond_to do |format|
+      format.html
+      format.atom
     end
   end
 
