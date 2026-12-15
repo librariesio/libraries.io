@@ -2,7 +2,7 @@
 
 class LicensesController < ApplicationController
   def index
-    @licenses = Project.popular_licenses(facet_limit: 300)
+    @licenses = Project.popular_licenses
   end
 
   def show

@@ -9,6 +9,7 @@ RSpec.describe LanguagesController do
     it "responds successfully", type: :request do
       visit languages_path
       expect(page).to have_content "Languages"
+      expect(page).to have_link project.language, href: language_path(project.language)
     end
   end
 

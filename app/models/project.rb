@@ -468,17 +468,23 @@ class Project < ApplicationRecord
     @all_languages ||= Linguist::Language.all.map { |l| l.name.downcase }
   end
 
-  def self.popular_languages(options = {})
-    facets(options)[:languages].language.buckets
+  def self.popular_languages(limit: 160)
+    Rails.cache.fetch("projects:popular_languages:#{limit}", expires_in: 1.day, race_condition_ttl: 2.minutes) do
+      not_removed.where.not(language: nil).group(:language).order(Arel.sql("COUNT(*) DESC")).limit(limit).count.to_a
+    end
   end
 
-  def self.popular_licenses(options = {})
-    facets(options)[:licenses].normalized_licenses.buckets.reject { |t| t["key"].downcase == "other" }
-  end
-
-  def self.popular(options = {})
-    results = search("*", options.merge(sort: "rank", order: "desc"))
-    results.records.includes(:repository).reject { |p| p.repository.nil? }
+  def self.popular_licenses(limit: 300)
+    Rails.cache.fetch("projects:popular_licenses:#{limit}", expires_in: 1.day, race_condition_ttl: 2.minutes) do
+      not_removed
+        .joins("CROSS JOIN LATERAL unnest(projects.normalized_licenses) AS popular(license)")
+        .where("lower(popular.license) <> 'other'")
+        .group("popular.license")
+        .order(Arel.sql("COUNT(*) DESC"))
+        .limit(limit)
+        .count
+        .to_a
+    end
   end
 
   def normalized_licenses
