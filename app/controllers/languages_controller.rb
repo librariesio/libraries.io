@@ -13,12 +13,6 @@ class LanguagesController < ApplicationController
     @color = Linguist::Language[@language].try(:color)
     @dependend = scope.most_dependents.limit(5).includes(:repository)
     @popular = scope.order("projects.rank DESC NULLS LAST").limit(5).includes(:repository)
-
-    facets = Project.facets(filters: { language: @language }, facet_limit: 10)
-
-    @platforms = facets[:platforms].platform.buckets
-    @licenses = facets[:licenses].normalized_licenses.buckets.reject { |t| t["key"].downcase == "other" }
-    @keywords = facets[:keywords].keywords_array.buckets
   end
 
   private

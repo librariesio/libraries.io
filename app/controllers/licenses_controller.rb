@@ -12,12 +12,6 @@ class LicensesController < ApplicationController
     @updated = scope.many_versions.order("projects.latest_release_published_at DESC").limit(5).includes(:repository)
     @popular = scope.order("projects.rank DESC NULLS LAST").limit(5).includes(:repository)
     @dependend = scope.most_dependents.limit(5).includes(:repository)
-
-    facets = Project.facets(filters: { normalized_licenses: @license.id }, facet_limit: 10)
-
-    @languages = facets[:languages].language.buckets
-    @platforms = facets[:platforms].platform.buckets
-    @keywords = facets[:keywords].keywords_array.buckets
   end
 
   private

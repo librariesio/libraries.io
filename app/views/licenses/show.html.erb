@@ -79,27 +79,4 @@
       <% end %>
     </div>
   </div>
-  <div class="col-md-4">
-    <div class="row">
-      <% if @languages.many? %>
-      <div class='col-md-12 col-sm-4'>
-        <h4>
-          <%= fa_icon 'code' %>
-          Top <%= @license.id %> Languages
-        </h4>
-        <%= render partial: 'languages/list_language', collection: @languages, as: :language %>
-      </div>
-      <% end %>
-
-      <% if @platforms.many? %>
-      <div class='col-md-12 col-sm-4'>
-        <h4>
-          <%= fa_icon 'archive' %>
-          Top <%= @license.id %> Package Managers
-        </h4>
-        <%= render partial: 'platforms/list_platform', collection: @platforms, as: :platform %>
-      </div>
-      <% end %>
-    </div>
-  </div>
 </div>
