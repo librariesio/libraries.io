@@ -14,16 +14,11 @@ brew install rbenv ruby-build
 rbenv install 3.2.6
 ```
 
-Next, you'll need to make sure that you have PostgreSQL, Elasticsearch 2.4 and Redis installed. This can be done easily on OSX using [Homebrew](http://mxcl.github.io/homebrew/) or postgres can be installed by using [http://postgresapp.com](http://postgresapp.com). Please also see these [further instructions for installing Postgres via Homebrew](http://www.mikeball.us/blog/setting-up-postgres-with-homebrew/).
+Next, you'll need to make sure that you have PostgreSQL and Redis installed. This can be done easily on OSX using [Homebrew](http://mxcl.github.io/homebrew/) or postgres can be installed by using [http://postgresapp.com](http://postgresapp.com). Please also see these [further instructions for installing Postgres via Homebrew](http://www.mikeball.us/blog/setting-up-postgres-with-homebrew/).
 
 ```bash
 brew install postgresql redis icu4c cmake
 ```
-
-Since this repo uses an old version of Elasticsearch, it is no longer supported on Homebrew. You can use the ElasticSearch
-2.4.5 container from Dockerhub, but the image won't work on Apple M1 chipped machines. You can download the
-ElasticSearch 2.4.5 zip file from https://www.elastic.co/downloads/past-releases/elasticsearch-2-4-5, and unpack it
-to your local directory.
 
 Remember to start the services!
 
@@ -31,10 +26,6 @@ Remember to start the services!
 brew services start redis
 brew services start postgresql
 ```
-
-If you obtained ElasticSearch from the zip file, go into the local ElasticSearch directory and run `bin/elasticsearch`
-to start up ElasticSearch. When developing in the repo and you encounter Faraday timeouts on updates, you may need
-to restart your local ElasticSearch cluster.
 
 On Debian-based Linux distributions you can use apt-get to install Postgres:
 
@@ -86,20 +77,6 @@ Create a [Personal access token on GitHub](https://help.github.com/articles/crea
 ```
 
 _(This will not work with the new Fine-granied tokens that GitHub offers)_
-
-You can then index that data into elasticsearch with the following rake task:
-
-```bash
-rake search:reindex_everything
-```
-
-It is normal to see:
-
-```bash
-[!!!] Index does not exist (Elasticsearch::Transport::Transport::Errors::NotFound)
-[!!!] Index does not exist (Elasticsearch::Transport::Transport::Errors::NotFound)
-[!!!] Index does not exist (Elasticsearch::Transport::Transport::Errors::NotFound)
-```
 
 If you are working on anything related to the email-generation code, you can use [MailCatcher](https://github.com/sj26/mailcatcher).
 Since we use Bundler, please read the [following](https://github.com/sj26/mailcatcher#bundler) before using MailCatcher.

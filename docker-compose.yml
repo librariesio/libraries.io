@@ -7,9 +7,6 @@ volumes:
   redis-data:
     driver: local
 
-  elasticsearch-data:
-    driver: local
-
 services:
   postgres:
     image: postgres:9.6.3
@@ -18,12 +15,6 @@ services:
     environment:
       - POSTGRES_PASSWORD=not-a-secret
       - POSTGRES_USER=librariesio
-
-  elasticsearch:
-    image: elasticsearch:2.4.5
-    volumes:
-      - elasticsearch-data:/usr/share/elasticsearch/data
-    command: -Daction.auto_create_index=true
 
   redis:
     image: redis:3.2.9
@@ -38,12 +29,10 @@ services:
     environment:
       - DATABASE_URL=postgresql://librariesio:not-a-secret@postgres/librariesio
       - REDISCLOUD_URL=redis://redis:6379/1
-      - ELASTICSEARCH_CLUSTER_URL=elasticsearch:9200
     volumes:
       - .:/libraries.io
     depends_on:
       - postgres
-      - elasticsearch
       - redis
     command: bundle exec sidekiq -C config/sidekiq.yml
 
