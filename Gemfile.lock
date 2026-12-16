@@ -570,7 +570,7 @@ GEM
       parser (>= 3.2.1.0)
     ruby-progressbar (1.13.0)
     rubypants (0.7.1)
-    rubyzip (2.3.2)
+    rubyzip (3.7.1)
     rugged (1.5.0)
     sanitize-url (0.1.4)
     sassc (2.4.0)
@@ -786,7 +786,7 @@ DEPENDENCIES
   rspec-sidekiq
   rspec_junit_formatter
   rubocop
-  rubyzip (~> 2.3.0)
+  rubyzip (~> 3.4)
   sanitize-url
   sassc-rails
   scenic (~> 1.7)
@@ -1043,7 +1043,7 @@ CHECKSUMS
   rubocop-ast (1.29.0) sha256=d1da2ab279a074baefc81758ac430c5768a8da8c7438dd4e5819ce5984d00ba1
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   rubypants (0.7.1) sha256=30eb674add457dd05232c6357f7ee674536606f79d9f55e0f84db442bce2624f
-  rubyzip (2.3.2) sha256=3f57e3935dc2255c414484fbf8d673b4909d8a6a57007ed754dde39342d2373f
+  rubyzip (3.7.1) sha256=483aa0f698822a290c0edf2aee6f41bc80870878cb5cd74af03b48d006c85e9e
   rugged (1.5.0) sha256=e6aba7d171654ae72cf68bb2b4c959809df08418dd12225419e58936000a86f2
   sanitize-url (0.1.4) sha256=2fbc735dfbc2ca8f6f111ac045e848b974a0de6767dde8e1202406be6a3eaf8a
   sassc (2.4.0) sha256=4c60a2b0a3b36685c83b80d5789401c2f678c1652e3288315a1551d811d9f83e
