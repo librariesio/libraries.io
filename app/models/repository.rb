@@ -291,7 +291,6 @@ class Repository < ApplicationRecord
       download_owner
       download_fork_source(token)
       download_readme(token)
-      download_tags(token)
       download_contributions(token)
       download_metadata(token)
       update_source_rank(force: true)

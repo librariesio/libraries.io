@@ -650,23 +650,6 @@ class Project < ApplicationRecord
     end
   end
 
-  def update_tags
-    return unless repository
-
-    benchmark = nil
-
-    qcount = QueryCounter.count do
-      benchmark = Benchmark.measure do
-        repository.download_tags
-      end
-    end
-
-    Rails.logger.debug("Project#update_tags platform=#{platform.downcase} name=#{name} qcount=#{qcount} benchmark:#{(benchmark.real * 1000).round(2)}ms")
-  rescue StandardError => e
-    Rails.logger.error("Project#update_tags error #{e.inspect}")
-    nil
-  end
-
   def subscribed_repos(user)
     subscriptions.with_repository_subscription.where("repository_subscriptions.user_id = ?", user.id).map(&:repository).uniq
   end
