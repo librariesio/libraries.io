@@ -73,7 +73,6 @@ class Project < ApplicationRecord
     end
   end
 
-  include ProjectSearch
   include SourceRank
   include Status
   include Releases
@@ -233,6 +232,10 @@ class Project < ApplicationRecord
     Rails.cache.fetch "projects:total", expires_in: 1.day, race_condition_ttl: 2.minutes do
       all.count
     end
+  end
+
+  def dependent_repos_count
+    read_attribute(:dependent_repos_count) || 0
   end
 
   def to_param
