@@ -41,8 +41,6 @@ class RepositoryOrganisation < ApplicationRecord
 
   validates :uuid, presence: true
 
-  after_commit :async_sync, on: :create
-
   scope :most_repos, -> { joins(:open_source_repositories).select("repository_organisations.*, count(repositories.id) AS repo_count").group("repository_organisations.id").order(Arel.sql("repo_count DESC")) }
   scope :most_stars, -> { joins(:open_source_repositories).select("repository_organisations.*, sum(repositories.stargazers_count) AS star_count, count(repositories.id) AS repo_count").group("repository_organisations.id").order(Arel.sql("star_count DESC")) }
   scope :newest, -> { joins(:open_source_repositories).select("repository_organisations.*, count(repositories.id) AS repo_count").group("repository_organisations.id").order(Arel.sql("created_at DESC")).having("count(repositories.id) > 0") }

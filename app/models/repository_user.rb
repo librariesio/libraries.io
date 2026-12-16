@@ -49,8 +49,6 @@ class RepositoryUser < ApplicationRecord
 
   validates :uuid, presence: true
 
-  after_commit :async_sync, on: :create
-
   scope :visible, -> { where(hidden: false) }
   scope :with_login, -> { where("repository_users.login <> ''") }
   scope :host, ->(host_type) { where("lower(repository_users.host_type) = ?", host_type.try(:downcase)) }
