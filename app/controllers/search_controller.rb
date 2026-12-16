@@ -12,7 +12,7 @@ class SearchController < ApplicationController
       .any?(&:present?)
 
     @projects = if @any_criteria
-                  search_projects(@query).paginate(page: params[:page])
+                  paginate_without_count(search_projects(@query), page: params[:page])
                 else
                   Project.none.paginate(page: params[:page])
                 end
@@ -24,6 +24,21 @@ class SearchController < ApplicationController
   end
 
   private
+
+  # The trigram search is expensive and a COUNT(*) would repeat it, so fetch one extra row to learn whether a next
+  # page exists. The collection's total is the number of rows seen so far plus one when there are more, which is
+  # enough for prev/next links.
+  def paginate_without_count(scope, page:)
+    page_number = WillPaginate.PageNumber(page.presence || 1)
+    per_page = Project.per_page
+    offset = (page_number.to_i - 1) * per_page
+    records = scope.offset(offset).limit(per_page + 1).to_a
+    visible = records.first(per_page)
+    total = offset + visible.length
+    total += 1 if records.length > per_page
+
+    WillPaginate::Collection.create(page_number, per_page, total) { |pager| pager.replace(visible) }
+  end
 
   helper_method :search_params
   def search_params
