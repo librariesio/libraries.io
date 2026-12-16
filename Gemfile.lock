@@ -208,19 +208,6 @@ GEM
       dotenv (= 2.8.1)
       railties (>= 3.2)
     drb (2.2.1)
-    elasticsearch (2.0.2)
-      elasticsearch-api (= 2.0.2)
-      elasticsearch-transport (= 2.0.2)
-    elasticsearch-api (2.0.2)
-      multi_json
-    elasticsearch-model (5.0.0)
-      activesupport (> 3)
-      elasticsearch (> 1)
-      hashie
-    elasticsearch-rails (5.1.0)
-    elasticsearch-transport (2.0.2)
-      faraday
-      multi_json
     erb (6.0.4)
     erubi (1.13.0)
     escape_utils (1.2.1)
@@ -724,9 +711,6 @@ DEPENDENCIES
   db-query-matchers
   debug (~> 1.9)
   dotenv-rails
-  elasticsearch (~> 2)
-  elasticsearch-model (~> 5)
-  elasticsearch-rails (~> 5)
   escape_utils
   factory_bot_rails (~> 6.5)
   faker
@@ -881,11 +865,6 @@ CHECKSUMS
   dotenv (2.8.1) sha256=c5944793349ae03c432e1780a2ca929d60b88c7d14d52d630db0508c3a8a17d8
   dotenv-rails (2.8.1) sha256=b05b81b7f4e51d1359e218d92279db1d84b12440f7118c9df19b5dfffb620f6c
   drb (2.2.1) sha256=e9d472bf785f558b96b25358bae115646da0dbfd45107ad858b0bc0d935cb340
-  elasticsearch (2.0.2) sha256=f03defe73766f05028553f0ad2585c20d70db15ad7d8f95c8a49073c40b65642
-  elasticsearch-api (2.0.2) sha256=8ada5ddd89f7496451e8a694b2d3203baf308c4deeb2421f353c520a561992cf
-  elasticsearch-model (5.0.0) sha256=fa29152c1c3a16ab3373373df124414a9bfa538f109880716b5ecd9220f29e04
-  elasticsearch-rails (5.1.0) sha256=4d381a5128b93498c29117576cfe94b88f71d7a47634b26d04140801f6a2ba92
-  elasticsearch-transport (2.0.2) sha256=4bd50b48ea3f2f512a5a24cab0a5e2d0ecf001fb6c9d5586b90155de629a9b0c
   erb (6.0.4) sha256=38e3803694be357fe2bfe312487c74beaf9fb4e5beb3e22498952fe1645b95d9
   erubi (1.13.0) sha256=fca61b47daefd865d0fb50d168634f27ad40181867445badf6427c459c33cd62
   escape_utils (1.2.1) sha256=e5292fe8d7e12a9bcb4502d99e28fb602e4e1514690d98a1c4957f6f77b4b162

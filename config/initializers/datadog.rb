@@ -14,7 +14,6 @@ Datadog.configure do |c|
     c.tracing.instrument :rails
     c.tracing.instrument :sidekiq, quantize: { args: { show: :all } }
     c.tracing.instrument :faraday
-    c.tracing.instrument :elasticsearch
     c.tracing.instrument :active_record, service_name: "libraries_postgres"
     c.tracing.instrument :pg, service_name: "libraries_pg"
   else

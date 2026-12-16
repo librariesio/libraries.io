@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-describe "API::DocController", elasticsearch: true do
+describe "API::DocController" do
   describe "GET /api/", type: :request do
     it "renders successfully" do
       project = create(:project, name: "base62", platform: "NPM")
