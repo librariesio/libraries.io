@@ -6,12 +6,7 @@ class GithubHookHandler
   def run(event, payload)
     case event
     when "create"
-      case payload["ref_type"]
-      when "repository"
-        run("repository", payload)
-      when "tag"
-        TagWorker.perform_async(payload["repository"]["full_name"])
-      end
+      run("repository", payload) if payload["ref_type"] == "repository"
     when "issue_comment", "issues", "pull_request"
       nil # noop
     when "push"

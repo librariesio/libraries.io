@@ -165,37 +165,6 @@ namespace :projects do
     end
   end
 
-  desc "Backfill old version licenses"
-  task :backfill_old_version_licenses, %i[name platform] => :environment do |_task, args|
-    exit if ENV["READ_ONLY"].present?
-    LicenseBackfillWorker.perform_async(args.platform, args.name)
-  end
-
-  desc "Batch backfill old licenses"
-  task :batch_backfill_old_version_licenses, [:platform] => :environment do |_task, args|
-    platform = args.platform
-    projects = Project.platform(platform).joins(:versions).where("versions.original_license IS NULL").limit(15000).distinct
-    projects.each do |project|
-      LicenseBackfillWorker.perform_async(project.platform, project.name)
-    end
-  end
-
-  desc "Batch backfill conda"
-  task backfill_conda: :environment do
-    projects = PackageManager::Conda.all_projects
-    projects.each_key do |project_name|
-      project = Project.find_by(platform: "Conda", name: project_name)
-      if project.nil?
-        PackageManager::Conda.update(project_name, source: "backfill_conda")
-      elsif project.versions.count != projects[project_name]["versions"].count
-        PackageManager::Conda.update(project_name, source: "backfill_conda")
-        LicenseBackfillWorker.perform_async("Conda", project_name)
-      else
-        LicenseBackfillWorker.perform_async("Conda", project_name)
-      end
-    end
-  end
-
   desc "Update Go Base Modules"
   task :update_go_base_modules, [:version] => :environment do |_task, args|
     # go through versioned module names and rerun update on them to get their versions
@@ -207,85 +176,6 @@ namespace :projects do
         PackageManagerDownloadWorker.perform_async("PackageManager::Go", project.name, nil, "update_go_base_modules")
         puts "Queued #{project.name} for update"
       end
-    end
-  end
-
-  desc "Verify Go Projects"
-  task :verify_go_projects, [:count] => :environment do |_task, args|
-    args.with_defaults(count: 1000)
-
-    start_id = REDIS.get("go:update:latest_updated_id").presence || 0
-    puts "Start id: #{start_id}, limit: #{args[:count]}."
-    projects = Project
-      .where(platform: "Go", repository_url: nil) # no repository_url is a common sign the package does not exist on pkg.go.dev
-      .where("id > ?", start_id)
-      .order(:id)
-      .limit(args[:count])
-
-    if projects.count.zero?
-      puts "Done!"
-      exit
-    else
-      projects
-        .each { |p| GoProjectVerificationWorker.perform_async(p.name) }
-      REDIS.set("go:update:latest_updated_id", projects.last.id)
-    end
-  end
-
-  desc "Verify Pypi Projects"
-  task :verify_pypi_projects, [:count] => :environment do |_task, args|
-    args.with_defaults(count: 50)
-
-    replace_cmd = "replace(lower(name), '-', '_')"
-    puts "Querying for names with limit: #{args[:count]}"
-    project_ids_and_names = Project
-      .where(platform: "Pypi")
-      .group(replace_cmd) # condense names down to all lower case and replace all hyphens with underscores since those are equal in pypi
-      .having("count(name) > 1")
-      .order("min(id)") # order this query so we can run through chunks of the results if needed
-      .limit(args[:count])
-      .pluck("min(id)", replace_cmd)
-
-    puts "Found #{project_ids_and_names.count} names to verify"
-    # project_ids_and_names is an array of arrays
-    # [ [project_id, lowercased_name], [123, "name_with_underscores"] ]
-
-    if project_ids_and_names.count.zero?
-      puts "Done!"
-      exit
-    else
-      project_ids_and_names
-        .flat_map { |(_id, name)| Project.where(platform: "Pypi").where("#{replace_cmd} = ?", name) }
-        .each do |project|
-          puts "Queueing worker for #{project.name}"
-          PypiProjectVerificationWorker.perform_async(project.name)
-        end
-    end
-  end
-
-  desc "Verify NuGet Projects"
-  task :verify_nuget_projects, [:count] => :environment do |_task, args|
-    args.with_defaults(count: 100, start: nil)
-
-    batch_interval = (3.minutes / 100.0) * args.count
-    last_project_id = "none"
-
-    begin
-      Project
-        .platform("NuGet")
-        .visible
-        .in_batches(of: args.count, start: args.start)
-        .each_with_index do |project_batch, batch_index|
-          batch_start_in = batch_index * batch_interval
-
-          project_batch.pluck(:id).each do |project_id|
-            NugetProjectVerificationWorker.perform_in(batch_start_in, project_id)
-            last_project_id = project_id
-          end
-        end
-    rescue StandardError, Interrupt => e
-      puts "\n\n### Last project id queued: #{last_project_id} \n\n\n"
-      raise e
     end
   end
 
@@ -332,10 +222,5 @@ namespace :projects do
     Rails.logger.info(stats)
     Rails.logger.info("Project IDs: #{result_ids.join(', ')}")
     Rails.logger.info("\nThese changes have not been committed. Re-run this task with [,yes] to proceed.") unless commit
-  end
-
-  desc "Proactively sync watched projects"
-  task :proactive_sync, %i[limit] => :environment do |_t, args|
-    ProactiveProjectSyncWorker.new.perform(args.limit)
   end
 end

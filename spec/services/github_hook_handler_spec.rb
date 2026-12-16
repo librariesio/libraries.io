@@ -18,13 +18,6 @@ describe GithubHookHandler do
           subject.run("create", params)
         end
       end
-
-      context "tag" do
-        it "enqueues TagWorker" do
-          expect(TagWorker).to receive(:perform_async)
-          subject.run("create", { "ref_type" => "tag", "repository" => {} })
-        end
-      end
     end
 
     describe "push event" do
