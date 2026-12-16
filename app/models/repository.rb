@@ -288,8 +288,6 @@ class Repository < ApplicationRecord
 
     if check_status && (last_synced_at.nil? || last_synced_at < 2.minutes.ago)
       update_from_repository(token)
-      download_owner
-      download_fork_source(token)
       download_readme(token)
       download_contributions(token)
       download_metadata(token)
